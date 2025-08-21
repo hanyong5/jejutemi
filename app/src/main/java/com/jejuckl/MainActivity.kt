@@ -186,24 +186,25 @@ class MainActivity : ComponentActivity(), OnRobotReadyListener, OnGoToLocationSt
                 // 로봇 음성 안내도 가능
                 // Robot.getInstance().speak(TtsRequest.create("원하시는 위치에 도착하였습니다. 감사합니다.", false))
 
-                Handler(Looper.getMainLooper()).postDelayed({
-                    val target = "home"
-
-                    if (robot.locations.contains(target)) {
-                        // ✅ location == "home"이면 이동 생략
-                        if (location == "home") {
-                            Log.d("TemiControl", "이미 $target 위치에 있음 - 이동 생략")
-                            hasCompleted = true
-                        } else {
-                            robot.goTo(target)
-                            Log.d("TemiControl", "$target 위치로 이동 명령 실행")
-                        }
-                    } else {
-                        Log.e("TemiControl", "$target 위치가 Temi에 등록되어 있지 않습니다.")
-                    }
-
-                    Log.d("TemiControl", "10초 후 홈베이스 복귀 로직 실행됨")
-                }, 10000)
+//                Handler(Looper.getMainLooper()).postDelayed({
+//                    val target = "로비"
+//                    Log.d("TemiControl", "이미 $target 거기!!!")
+//                    if (robot.locations.contains(target)) {
+//                        // ✅ location == "home"이면 이동 생략
+//                        Log.d("TemiControl", location)
+//                        if (location == "로비") {
+//                            Log.d("TemiControl", "이미 $target 위치에 있음 - 이동 생략")
+//                            hasCompleted = true
+//                        } else {
+//                            robot.goTo(target)
+//                            Log.d("TemiControl", "$target 위치로 이동 명령 실행")
+//                        }
+//                    } else {
+//                        Log.e("TemiControl", "$target 위치가 Temi에 등록되어 있지 않습니다.")
+//                    }
+//
+//                    Log.d("TemiControl", "10초 후 홈베이스 복귀 로직 실행됨")
+//                }, 10000)
             }
         }
         else if (status == "abort") {
@@ -235,7 +236,7 @@ fun TabletBackgroundScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.bg01),
+            painter = painterResource(id = R.drawable.bg02),
             contentDescription = null,
             modifier = Modifier.fillMaxSize()
         )
@@ -273,20 +274,20 @@ fun TabletBackgroundScreen(
         }
         if (showBtn02_02Dialog) {
             EducationDialog(
-                url = "https://jejutemi.netlify.app/room",
+                url = "https://jejutemi.netlify.app/room1",
                 onDismiss = { showBtn02_02Dialog = false },
                 onMoveToLocation = onMoveToLocation // ✅ 추가
             )
         }
         if (showBtn02_03Dialog) {
             EducationDialog(
-                url = "https://jejutemi.netlify.app/equip",
+                url = "https://jejutemi.netlify.app/equip1",
                 onDismiss = { showBtn02_03Dialog = false },
                 onMoveToLocation = onMoveToLocation // ✅ 추가
             )
         }
         if (showBtn03_01Dialog) {
-            EducationDialog(
+            EducationDialogNoLocation(
                 url = "https://jejutemi.netlify.app/usage",
                 onDismiss = { showBtn03_01Dialog = false },
                 onMoveToLocation = onMoveToLocation // ✅ 추가
@@ -313,7 +314,7 @@ fun CustomGridMenu(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 왼쪽 파란 버튼 (세로로 긴 형태)
+        // 무엇이든물어보세요
         MenuButton(
             iconResId = R.drawable.btn01_01,
             modifier = Modifier
@@ -346,18 +347,19 @@ fun CustomGridMenu(
                 modifier = Modifier.weight(1f),
 
                 ) {
+                //장소및 공간대여
                 MenuButton(
-                    iconResId = R.drawable.btn02_02,
+                    iconResId = R.drawable.btn02_02_01,
                     modifier = Modifier.weight(1f),
                     onClick = onBtn02_02Click
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                MenuButton(
-                    iconResId = R.drawable.btn02_03,
-                    modifier = Modifier.weight(1f),
-                    onClick = onBtn02_03Click
-                )
+//                Spacer(modifier = Modifier.height(16.dp))
+                //장비대여
+//                MenuButton(
+//                    iconResId = R.drawable.btn02_03,
+//                    modifier = Modifier.weight(1f),
+//                    onClick = onBtn02_03Click
+//                )
             }
 
 
@@ -371,16 +373,7 @@ fun CustomGridMenu(
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                MenuButton(
-                    iconResId = R.drawable.btn04_01,
-                    modifier = Modifier.weight(0.8f),
-                    onClick = onBtn03_01Click
-                )
-            }
+
             Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -391,7 +384,42 @@ fun CustomGridMenu(
                             onClick = onBtn04_01Click
                 )
             }
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                //장비대여
+                MenuButton(
+                    iconResId = R.drawable.btn04_03,
+                    modifier = Modifier.weight(0.8f),
+                    onClick = onBtn02_03Click
+                )
+//                MenuButton(
+//                    iconResId = R.drawable.btn04_01,
+//                    modifier = Modifier.weight(0.8f),
+//                    onClick = onBtn03_01Click
+//                )
+            }
         }
+    }
+
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // 두 번째 Row (오른쪽 끝 버튼)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 65.dp, top=643.dp), // 적당히 여백
+        horizontalArrangement = Arrangement.End
+    ) {
+        MenuButton(
+            iconResId = R.drawable.btn05_01,
+            modifier = Modifier.width(240.dp).height(63.dp),
+            bgColor =  Color(0xFFFFFF),
+            bgAlpha = 1f,
+            onClick = onBtn03_01Click
+        )
     }
 }
 
@@ -419,6 +447,80 @@ fun MenuButton(
         )
     }
 }
+
+@Composable
+fun EducationDialogNoLocation(
+    url: String,
+    onDismiss: () -> Unit,
+    onMoveToLocation: (String) -> Unit // ✅ 추가
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0x88000000))
+            .clickable(
+                onClick = onDismiss,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            )
+    ) {
+
+
+        // 메인 다이얼로그 박스
+        Box(
+            Modifier
+                .align(Alignment.Center)
+                .padding(start = 50.dp, end = 50.dp, top = 70.dp, bottom = 90.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFFDAEBFE))
+                .padding(16.dp)
+                .fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+
+                // WebView
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply {
+                            webViewClient = WebViewClient()
+                            settings.javaScriptEnabled = true
+                            loadUrl(url)
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .fillMaxWidth()
+                )
+            }
+        }
+        // ✅ 상단 오른쪽에 고정된 동그라미 닫기 버튼
+        IconButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 50.dp, end = 30.dp)
+                .size(60.dp) // 동그라미 크기
+                .background(Color.LightGray, shape = CircleShape) // 원형 배경
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "닫기",
+                tint = Color.Black,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+
+
+
+
+
+    }
+}
+
 
 
 
