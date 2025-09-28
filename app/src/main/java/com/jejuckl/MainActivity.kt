@@ -58,6 +58,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -174,6 +175,10 @@ class MainActivity : ComponentActivity(), OnRobotReadyListener, OnGoToLocationSt
 
         if (status == "start") {
             Log.d("TemiControl", "이동 시작: $location")
+//            Toast.makeText(this, "${location}으로 이동을 시작합니다.", Toast.LENGTH_SHORT).show()
+            if ( location != "홈") {
+                robot.speak(TtsRequest.create("${location}으로 이동 하겠습니다.", false))
+            }
             hasCompleted = false  // 이동이 시작되면 완료 상태 초기화
         }
         else if (status == "complete") {
@@ -182,6 +187,10 @@ class MainActivity : ComponentActivity(), OnRobotReadyListener, OnGoToLocationSt
             if (!hasCompleted) {
                 hasCompleted = true
                 Log.d("TemiControl", "이동 완료: $location")
+                if ( location != "홈"){
+                    robot.speak(TtsRequest.create("${location}이동을 완료하였습니다. 좋은 하루되세요. ", false))
+                }
+
 
                 // 로봇 음성 안내도 가능
                 // Robot.getInstance().speak(TtsRequest.create("원하시는 위치에 도착하였습니다. 감사합니다.", false))
@@ -309,6 +318,7 @@ fun CustomGridMenu(
     onBtn03_01Click: () -> Unit,
     onBtn04_01Click: () -> Unit
 ) {
+    Log.d("TemiControl", "장비안내")
     Row(
         modifier = modifier.padding(start = 40.dp, end = 40.dp, top = 140.dp, bottom = 170.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -410,12 +420,12 @@ fun CustomGridMenu(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(end = 65.dp, top=643.dp), // 적당히 여백
+            .padding(end = 65.dp, top=800.dp), // 적당히 여백
         horizontalArrangement = Arrangement.End
     ) {
         MenuButton(
             iconResId = R.drawable.btn05_01,
-            modifier = Modifier.width(240.dp).height(63.dp),
+            modifier = Modifier.width(340.dp).height(83.dp),
             bgColor =  Color(0xFFFFFF),
             bgAlpha = 1f,
             onClick = onBtn03_01Click
@@ -448,24 +458,37 @@ fun MenuButton(
     }
 }
 
+// 전화 화면 닫기 추가
 @Composable
 fun EducationDialogNoLocation(
     url: String,
     onDismiss: () -> Unit,
-    onMoveToLocation: (String) -> Unit // ✅ 추가
+    onMoveToLocation: (String) -> Unit // 필요 없으면 제거 가능
 ) {
+    var lastInteractionTime by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    // ⏰ 1분 동안 입력 없으면 닫기
+    LaunchedEffect(lastInteractionTime) {
+        delay(10_000) // 1분 = 60초
+        val elapsed = System.currentTimeMillis() - lastInteractionTime
+        if (elapsed >= 10_000) {
+            onDismiss()
+        }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Color(0x88000000))
             .clickable(
-                onClick = onDismiss,
+                onClick = {
+                    lastInteractionTime = System.currentTimeMillis() // 터치 시 갱신
+                    onDismiss()
+                },
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             )
     ) {
-
-
         // 메인 다이얼로그 박스
         Box(
             Modifier
@@ -475,19 +498,26 @@ fun EducationDialogNoLocation(
                 .background(Color(0xFFDAEBFE))
                 .padding(16.dp)
                 .fillMaxWidth()
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        lastInteractionTime = System.currentTimeMillis() // 다이얼로그 내부 터치 갱신
+                    }
+                }
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-
                 // WebView
                 AndroidView(
                     factory = { context ->
                         WebView(context).apply {
                             webViewClient = WebViewClient()
                             settings.javaScriptEnabled = true
+                            setOnTouchListener { _, _ ->
+                                lastInteractionTime = System.currentTimeMillis() // WebView 스크롤/터치 갱신
+                                false
+                            }
                             loadUrl(url)
                         }
                     },
@@ -497,9 +527,13 @@ fun EducationDialogNoLocation(
                 )
             }
         }
-        // ✅ 상단 오른쪽에 고정된 동그라미 닫기 버튼
+
+        // 닫기 버튼
         IconButton(
-            onClick = onDismiss,
+            onClick = {
+                lastInteractionTime = System.currentTimeMillis()
+                onDismiss()
+            },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 50.dp, end = 30.dp)
@@ -513,35 +547,47 @@ fun EducationDialogNoLocation(
                 modifier = Modifier.size(32.dp)
             )
         }
-
-
-
-
-
     }
 }
 
 
 
 
+
+
+
+// 시같추가 250901
 @Composable
 fun EducationDialog(
     url: String,
     onDismiss: () -> Unit,
-    onMoveToLocation: (String) -> Unit // ✅ 추가
+    onMoveToLocation: (String) -> Unit
 ) {
+
+    var lastInteractionTime by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    // ⏰ 1분 동안 입력 없으면 닫기
+    LaunchedEffect(lastInteractionTime) {
+        delay(60_000) // 1분 = 60초
+        val elapsed = System.currentTimeMillis() - lastInteractionTime
+        if (elapsed >= 60_000) {
+            onDismiss()
+        }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Color(0x88000000))
             .clickable(
-                onClick = onDismiss,
+                onClick = {
+                    lastInteractionTime = System.currentTimeMillis() // 터치 시 갱신
+                    onDismiss()
+                },
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             )
     ) {
-
-
         // 메인 다이얼로그 박스
         Box(
             Modifier
@@ -551,14 +597,16 @@ fun EducationDialog(
                 .background(Color(0xFFDAEBFE))
                 .padding(16.dp)
                 .fillMaxWidth()
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        lastInteractionTime = System.currentTimeMillis() // 다이얼로그 내부 터치 갱신
+                    }
+                }
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-
-                // WebView
                 AndroidView(
                     factory = { context ->
                         WebView(context).apply {
@@ -573,14 +621,18 @@ fun EducationDialog(
                 )
             }
         }
-        // ✅ 상단 오른쪽에 고정된 동그라미 닫기 버튼
+
+        // 닫기 버튼
         IconButton(
-            onClick = onDismiss,
+            onClick = {
+                lastInteractionTime = System.currentTimeMillis()
+                onDismiss()
+            },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 50.dp, end = 30.dp)
-                .size(60.dp) // 동그라미 크기
-                .background(Color.LightGray, shape = CircleShape) // 원형 배경
+                .size(60.dp)
+                .background(Color.LightGray, shape = CircleShape)
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
@@ -590,16 +642,22 @@ fun EducationDialog(
             )
         }
 
-
-
         RoomButtonSection(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            onMoveToLocation = onMoveToLocation
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        lastInteractionTime = System.currentTimeMillis()
+                    }
+                },
+            onMoveToLocation = {
+                lastInteractionTime = System.currentTimeMillis()
+                onMoveToLocation(it)
+            }
         )
-
-
     }
 }
+
 
 
 @Composable
@@ -896,7 +954,7 @@ fun TypingText(
 fun InfoDialog(onDismiss: () -> Unit, onMoveToLocation: (String) -> Unit) {
     val tabTitles = listOf("1층 안내", "B1층 안내", "이용방법")
     var selectedTab by remember { mutableStateOf(1) }
-
+    Log.d("TemiControl", "시설안내")
     Box(
         Modifier
             .fillMaxSize()
@@ -1103,6 +1161,7 @@ fun LocationMarker(
     room: String,
     onMoveToLocation: (String) -> Unit
 ) {
+//    Log.d("TemiControl", "장소안내")
     var showDialog by remember { mutableStateOf(false) }
 
     Box(
