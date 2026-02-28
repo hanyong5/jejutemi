@@ -678,14 +678,14 @@ fun RoomButtonSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                modifier = Modifier.weight(3.6f),
+                modifier = Modifier.weight(3f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RoomButton("창작실", Modifier.weight(1f), onMoveToLocation)
                     RoomButton("회의실", Modifier.weight(1f), onMoveToLocation)
                     RoomButton("교육실1", Modifier.weight(1f), onMoveToLocation)
-                    RoomButton("교육실2", Modifier.weight(1f), onMoveToLocation)
+
                 }
                 RoomButton(
                     "편집실 / 장비보관실 / 스튜디오 / 머들코지",
@@ -696,20 +696,31 @@ fun RoomButtonSection(
 
             Column(
                 modifier = Modifier
-                    .weight(0.8f)
+                    .weight(1f)
                     .padding(horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                RoomButton("교육실2", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
                 RoomButton("콘텐츠공작소", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
-                RoomButton("정수기", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+
             }
 
             Column(
-                modifier = Modifier.weight(0.8f),
+                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RoomButton("입주실", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
                 RoomButton("사무실", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+
+            }
+
+            Column(
+                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                RoomButton("정수기", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+                RoomButton("로비", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+
             }
         }
     }
@@ -1108,6 +1119,7 @@ fun InfoDialog(onDismiss: () -> Unit, onMoveToLocation: (String) -> Unit) {
                                 LocationMarker(x = 260.dp, y = 120.dp, label = "7", room = "편집실", onMoveToLocation)
                                 LocationMarker(x = 780.dp, y = 240.dp, label = "8", room = "정수기", onMoveToLocation)
                                 LocationMarker(x = 720.dp, y = 290.dp, label = "9", room = "사무실", onMoveToLocation)
+                                LocationMarker(x = 260.dp, y = 140.dp, label = "10", room = "로비", onMoveToLocation)
 
                             }
                             2 -> {
