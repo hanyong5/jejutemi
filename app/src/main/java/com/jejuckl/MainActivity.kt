@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity(), OnRobotReadyListener, OnGoToLocationSt
         if (status == "start") {
             Log.d("TemiControl", "이동 시작: $location")
 //            Toast.makeText(this, "${location}으로 이동을 시작합니다.", Toast.LENGTH_SHORT).show()
-            if ( location != "홈") {
+            if ( location != "로비") {
                 robot.speak(TtsRequest.create("${location}으로 이동 하겠습니다.", false))
             }
             hasCompleted = false  // 이동이 시작되면 완료 상태 초기화
@@ -682,9 +682,10 @@ fun RoomButtonSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RoomButton("메인", Modifier.weight(1f), onMoveToLocation)
+                    RoomButton("로비", Modifier.weight(1f), onMoveToLocation)
                     RoomButton("창작실", Modifier.weight(1f), onMoveToLocation)
-                    RoomButton("회의실", Modifier.weight(1f), onMoveToLocation)
-                    RoomButton("교육실1", Modifier.weight(1f), onMoveToLocation)
+
 
                 }
                 RoomButton(
@@ -700,8 +701,9 @@ fun RoomButtonSection(
                     .padding(horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                RoomButton("교육실1", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
                 RoomButton("교육실2", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
-                RoomButton("콘텐츠공작소", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+
 
             }
 
@@ -719,7 +721,8 @@ fun RoomButtonSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RoomButton("정수기", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
-                RoomButton("로비", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+                RoomButton("콘텐츠공작소", modifier = Modifier.fillMaxWidth(), onMoveToLocation)
+
 
             }
         }
@@ -1110,16 +1113,17 @@ fun InfoDialog(onDismiss: () -> Unit, onMoveToLocation: (String) -> Unit) {
                                 }
 
                                 // 위치 버튼 1
-                                LocationMarker(x = 260.dp, y = 300.dp, label = "1", room = "창작실", onMoveToLocation)
-                                LocationMarker(x = 460.dp, y = 200.dp, label = "2", room = "회의실", onMoveToLocation)
-                                LocationMarker(x = 620.dp, y = 200.dp, label = "3", room = "교육실1", onMoveToLocation)
-                                LocationMarker(x = 720.dp, y = 370.dp, label = "4", room = "교육실2", onMoveToLocation)
-                                LocationMarker(x = 620.dp, y = 320.dp, label = "5", room = "콘텐츠공작소", onMoveToLocation)
-                                LocationMarker(x = 720.dp, y = 200.dp, label = "6", room = "입주실", onMoveToLocation)
-                                LocationMarker(x = 260.dp, y = 120.dp, label = "7", room = "편집실", onMoveToLocation)
-                                LocationMarker(x = 780.dp, y = 240.dp, label = "8", room = "정수기", onMoveToLocation)
-                                LocationMarker(x = 720.dp, y = 290.dp, label = "9", room = "사무실", onMoveToLocation)
-                                LocationMarker(x = 260.dp, y = 140.dp, label = "10", room = "로비", onMoveToLocation)
+                                LocationMarker(x = 410.dp, y = 440.dp, label = "1", room = "메인", onMoveToLocation)
+                                LocationMarker(x = 460.dp, y = 200.dp, label = "2", room = "로비", onMoveToLocation)
+                                LocationMarker(x = 260.dp, y = 300.dp, label = "3", room = "창작실", onMoveToLocation)
+                                LocationMarker(x = 620.dp, y = 200.dp, label = "4", room = "교육실1", onMoveToLocation)
+                                LocationMarker(x = 720.dp, y = 370.dp, label = "5", room = "교육실2", onMoveToLocation)
+                                LocationMarker(x = 620.dp, y = 320.dp, label = "6", room = "콘텐츠공작소", onMoveToLocation)
+                                LocationMarker(x = 720.dp, y = 200.dp, label = "7", room = "입주실", onMoveToLocation)
+                                LocationMarker(x = 260.dp, y = 120.dp, label = "8", room = "편집실", onMoveToLocation)
+                                LocationMarker(x = 780.dp, y = 240.dp, label = "9", room = "정수기", onMoveToLocation)
+                                LocationMarker(x = 720.dp, y = 290.dp, label = "10", room = "사무실", onMoveToLocation)
+
 
                             }
                             2 -> {
